@@ -1,6 +1,24 @@
-type t = Num of float
+type t = Num of float | ListT of t list
 
-let to_s = function Num f -> Float.to_string f
+let rec to_s = function
+  | Num f -> Float.to_string f
+  | ListT ts ->
+      let buffer = Buffer.create 16 in
+      Buffer.add_string buffer "[";
+      let _ =
+        List.fold_left
+          (fun is_first t' ->
+            if is_first then (
+              Buffer.add_string buffer (to_s t');
+              false)
+            else (
+              Buffer.add_string buffer ", ";
+              Buffer.add_string buffer (to_s t');
+              false))
+          true ts
+      in
+      Buffer.add_string buffer "]";
+      Buffer.contents buffer
 
 (** User error *)
 let user_error msg pos = failwith msg
@@ -11,10 +29,10 @@ let impl_error msg pos = failwith msg
 (** This should never happen *)
 let unreachable pos = failwith "Unreachable!"
 
-let num_of_t pos t' = match t' with Num f -> f
-(*
+let num_of_t pos t' =
+  match t' with
+  | Num f -> f
   | _ -> impl_error "TODO: catch type error statically" ()
-  *)
 
 let rec interpret (node : Ast.expr) : t =
   match node.expr with
@@ -29,4 +47,6 @@ let rec interpret (node : Ast.expr) : t =
       | Divide ->
           if f2 = 0.0 then user_error "divide by zero" e2.pos else Num (f1 /. f2)
       )
-  | List _ -> impl_error "TODO" node.pos
+  | List expressions ->
+      let values = List.map interpret expressions in
+      ListT values

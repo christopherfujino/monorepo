@@ -34,6 +34,8 @@ Result cVsprintf(char **restrict strp, const char *restrict fmt, va_list args);
 [[noreturn, gnu::format(printf, 1, 2)]]
 void panic(const char *fmt, ...);
 
+
+
 #ifdef CHRISLIB_IMPL
 #include <stdio.h>  // stderr, vfprintf()
 #include <stdlib.h> // abort()

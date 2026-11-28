@@ -6,8 +6,9 @@ open Ast
 %token <Lexing.position> MINUS
 %token <Lexing.position> PRODUCT
 %token <Lexing.position> DIVIDE
-%token <Lexing.position> LEFT_BRACKET
-%token <Lexing.position> RIGHT_BRACKET
+%token <Lexing.position> LBRACKET
+%token <Lexing.position> RBRACKET
+%token <Lexing.position> COMMA
 %token EOF
 %token <float * Lexing.position> NUM
 
@@ -45,6 +46,7 @@ expr2:
   | e = expr3 { e }
 
 expr3:
+  | e = list_literal { e }
   | n = NUM {
     let (num, pos) = n in
     {
@@ -52,3 +54,30 @@ expr3:
       pos = pos;
     }
   }
+
+list_literal:
+  | pos = LBRACKET; RBRACKET {
+    {
+      expr = List [];
+      pos;
+    }
+  }
+  (* expr_list will never end in COMMA *)
+  | pos = LBRACKET; l = expr_list ; COMMA; RBRACKET {
+    {
+      expr = List (List.rev l);
+      pos;
+    }
+  }
+  | pos = LBRACKET; l = expr_list ; RBRACKET {
+    {
+      expr = List (List.rev l);
+      pos;
+    }
+  }
+  ;
+
+(* arg-list or list literal, cannot end in comma, should be reversed *)
+expr_list:
+  | e = expr1 { [e] }
+  | tl = expr_list; COMMA; e = expr1 { e :: tl }
