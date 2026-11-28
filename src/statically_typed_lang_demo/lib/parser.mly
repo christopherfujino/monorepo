@@ -6,6 +6,8 @@ open Ast
 %token <Lexing.position> MINUS
 %token <Lexing.position> PRODUCT
 %token <Lexing.position> DIVIDE
+%token <Lexing.position> LEFT_BRACKET
+%token <Lexing.position> RIGHT_BRACKET
 %token EOF
 %token <float * Lexing.position> NUM
 
