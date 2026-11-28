@@ -19,7 +19,7 @@
  (name statically_typed_lang_demo)
  (synopsis "A short synopsis")
  (description "A longer description")
- (depends ocaml)
+ (depends dune ocaml)
  (tags
   ("add topics" "to describe" your project)))
 
