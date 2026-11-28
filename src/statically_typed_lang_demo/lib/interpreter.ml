@@ -1,4 +1,7 @@
-type t = Num of float | ListT of t list
+type t =
+  | Num of float
+  | ListT of t list
+  | StringT of string
 
 let rec to_s = function
   | Num f -> Float.to_string f
@@ -19,6 +22,9 @@ let rec to_s = function
       in
       Buffer.add_string buffer "]";
       Buffer.contents buffer
+  | StringT str ->
+      (* TODO handle escaping *)
+      Printf.sprintf "\"%s\"" str
 
 (** User error *)
 let user_error msg pos = failwith msg
@@ -50,3 +56,4 @@ let rec interpret (node : Ast.expr) : t =
   | List expressions ->
       let values = List.map interpret expressions in
       ListT values
+  | String str -> StringT str

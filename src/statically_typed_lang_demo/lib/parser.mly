@@ -11,6 +11,7 @@ open Ast
 %token <Lexing.position> COMMA
 %token EOF
 %token <float * Lexing.position> NUM
+%token <string * Lexing.position> STRING
 
 %start <expr> stmt
 
@@ -47,8 +48,15 @@ expr2:
 
 expr3:
   | e = list_literal { e }
-  | n = NUM {
-    let (num, pos) = n in
+  | str_pos = STRING {
+    let (str, pos) = str_pos in
+    {
+      expr = String str;
+      pos;
+    }
+  }
+  | num_pos = NUM {
+    let (num, pos) = num_pos in
     {
       expr = Num num;
       pos = pos;

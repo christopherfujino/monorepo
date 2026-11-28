@@ -4,3 +4,4 @@ and expr_t =
   | Num of float
   | Binary of expr * operator * expr
   | List of expr List.t
+  | String of string
