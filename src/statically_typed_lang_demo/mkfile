@@ -6,5 +6,5 @@ build:V:
 run:V:
   dune exec "$PROJECT"
 
-test:V:
-  dune build @runtest
+test:QV:
+  OCAMLRUNPARAM=b dune build @runtest --force

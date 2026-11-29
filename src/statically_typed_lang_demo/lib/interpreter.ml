@@ -1,7 +1,4 @@
-type t =
-  | Num of float
-  | ListT of t list
-  | StringT of string
+type t = Num of float | ListT of t list | StringT of string
 
 let rec to_s = function
   | Num f -> Float.to_string f
@@ -40,12 +37,12 @@ let num_of_t pos t' =
   | Num f -> f
   | _ -> impl_error "TODO: catch type error statically" ()
 
-let rec interpret (node : Ast.expr) : t =
-  match node.expr with
-  | Num f -> Num f
+let rec interpret type' Ast.{ expr; pos } : t =
+  match expr with
+  | Ast.Num f -> Num f
   | Binary (e1, op, e2) -> (
-      let f1 = interpret e1 |> num_of_t e1.pos in
-      let f2 = interpret e2 |> num_of_t e2.pos in
+      let f1 = interpret type' e1 |> num_of_t e1.pos in
+      let f2 = interpret type' e2 |> num_of_t e2.pos in
       match op with
       | Plus -> Num (f1 +. f2)
       | Minus -> Num (f1 -. f2)
@@ -54,6 +51,6 @@ let rec interpret (node : Ast.expr) : t =
           if f2 = 0.0 then user_error "divide by zero" e2.pos else Num (f1 /. f2)
       )
   | List expressions ->
-      let values = List.map interpret expressions in
+      let values = List.map (interpret type') expressions in
       ListT values
   | String str -> StringT str
