@@ -1,5 +1,7 @@
 PROJECT = statically_typed_lang_demo
 
+all:V: build test
+
 build:V:
   dune build
 
