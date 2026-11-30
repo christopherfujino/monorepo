@@ -14,6 +14,13 @@ let rec node_t_to_s = function
 
 type node = node_t * Ast.expr
 
+let rec is_equal n1 = function
+  | Num -> ( match n1 with Num -> true | _ -> false)
+  | String -> ( match n1 with String -> true | _ -> false)
+  | List t1 -> ( match n1 with List t2 -> is_equal t1 t2 | _ -> false)
+  | Map _ -> failwith "TODO"
+  | Struct _ -> failwith "TODO"
+
 let type_failure type1 type2 =
   failwith
   @@ Printf.sprintf "Expected type %s but got type %s" (node_t_to_s type1)
@@ -28,7 +35,7 @@ let rec check_unbounded (ast' : Ast.expr) : node =
   | Binary (e1, op, e2) -> (
       let type1, _ = check_unbounded e1 in
       let type2, _ = check_unbounded e2 in
-      if type1 = type2 then () else type_failure type1 type2;
+      if is_equal type1 type2 then () else type_failure type1 type2;
 
       match type1 with
       | Num -> (type1, ast')
@@ -56,6 +63,6 @@ let rec check_unbounded (ast' : Ast.expr) : node =
           None expressions
       in
       match type' with
-      | Some type' -> (type', ast')
+      | Some type' -> (List type', ast')
       (* TODO: how to handle empty lists? *)
       | None -> failwith "TODO: how to handle empty lists?")

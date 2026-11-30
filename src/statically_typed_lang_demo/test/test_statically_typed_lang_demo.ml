@@ -1,4 +1,4 @@
-type phase = Lexing | Parsing | TypeChecking | Interpreting
+type phase = LexParsing | TypeChecking | Interpreting
 
 let green_specs =
   [
@@ -12,11 +12,10 @@ let green_specs =
     ("\"Hello\" + \"world\"", "\"Helloworld\"");
   ]
 
-let red_specs = [ ("1 + [1]", TypeChecking); ("\"Hi", Lexing); ("1 + \"2\"", TypeChecking) ]
+let red_specs = [ ("1 + [1]", TypeChecking); ("\"Hi", LexParsing); ("1 + \"2\"", TypeChecking) ]
 
 let phase_to_s = function
-  | Lexing -> "Lexing"
-  | Parsing -> "Parsing"
+  | LexParsing -> "Lexing/Parsing"
   | TypeChecking -> "Type checking"
   | Interpreting -> "Interpreting"
 
@@ -27,10 +26,10 @@ let _ =
   let failures = ref [] in
   List.iter
     (fun (prog, expect) ->
-      let phase = ref Lexing in
+      let phase = ref LexParsing in
       try
         let buf = Lexing.from_string prog in
-        phase := Parsing;
+        phase := LexParsing;
         let ast = Parser.stmt Lexer.read buf in
         phase := TypeChecking;
         let type', ast = Type_checker.check_unbounded ast in
@@ -57,13 +56,14 @@ let _ =
     List.iter (fun failure -> print_endline failure) !failures;
     suite_success := false)
   else Printf.printf "All %d green tests passed\n" num_specs;
+
+  (* Red Specs *)
   failures := [];
   List.iter
     (fun (prog, expected_phase) ->
-      let phase = ref Lexing in
+      let phase = ref LexParsing in
       try
         let buf = Lexing.from_string prog in
-        phase := Parsing;
         let ast = Parser.stmt Lexer.read buf in
         phase := TypeChecking;
         let type', ast = Type_checker.check_unbounded ast in
