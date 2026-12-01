@@ -10,9 +10,14 @@ let green_specs =
     ("[[1, 2]]", "[[1., 2.]]");
     ("\"Hello, world!\"", "\"Hello, world!\"");
     ("\"Hello\" + \"world\"", "\"Helloworld\"");
+    ("true", "true");
+    ("false", "false");
   ]
 
-let red_specs = [ ("1 + [1]", TypeChecking); ("\"Hi", LexParsing); ("1 + \"2\"", TypeChecking) ]
+let red_specs =
+  [
+    ("1 + [1]", TypeChecking); ("\"Hi", LexParsing); ("1 + \"2\"", TypeChecking);
+  ]
 
 let phase_to_s = function
   | LexParsing -> "Lexing/Parsing"
@@ -43,11 +48,19 @@ let _ =
               prog expect actual
             :: !failures
         else ()
-      with Failure msg ->
-        failures :=
-          Printf.sprintf "Uncaught exception (%s)\nProgram: \"%s\"\nPhase: %s\n"
-            msg prog (phase_to_s !phase)
-          :: !failures)
+      with
+      | Failure msg ->
+          failures :=
+            Printf.sprintf
+              "Uncaught exception (%s)\nProgram: \"%s\"\nPhase: %s\n" msg prog
+              (phase_to_s !phase)
+            :: !failures
+      | _ ->
+          failures :=
+            Printf.sprintf
+              "Uncaught exception (??)\nProgram: \"%s\"\nPhase: %s\n" prog
+              (phase_to_s !phase)
+            :: !failures)
     green_specs;
   let num_failures = List.length !failures in
   let num_specs = List.length green_specs in

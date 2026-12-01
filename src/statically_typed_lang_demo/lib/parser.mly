@@ -12,6 +12,8 @@ open Ast
 %token EOF
 %token <float * Lexing.position> NUM
 %token <string * Lexing.position> STRING
+%token <Lexing.position> TRUE
+%token <Lexing.position> FALSE
 
 %start <expr> stmt
 
@@ -59,7 +61,19 @@ expr3:
     let (num, pos) = num_pos in
     {
       expr = Num num;
-      pos = pos;
+      pos;
+    }
+  }
+  | pos = TRUE {
+    {
+      expr = Bool true;
+      pos;
+    }
+  }
+  | pos = FALSE {
+    {
+      expr = Bool false;
+      pos;
     }
   }
 

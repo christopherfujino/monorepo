@@ -1,4 +1,4 @@
-type t = Num of float | ListT of t list | StringT of string
+type t = Num of float | ListT of t list | StringT of string | BoolT of bool
 
 let rec to_s = function
   | Num f -> Float.to_string f
@@ -22,6 +22,7 @@ let rec to_s = function
   | StringT str ->
       (* TODO handle escaping *)
       Printf.sprintf "\"%s\"" str
+  | BoolT b -> if b then "true" else "false"
 
 (** User error *)
 let user_error msg pos = failwith msg
@@ -58,7 +59,7 @@ let rec interpret_plus type' (a1 : Ast.expr) (a2 : Ast.expr) =
       let l1 = interpret type' a1 |> list_of_t a1.pos in
       let l2 = interpret type' a2 |> list_of_t a2.pos in
       ListT (l1 @ l2)
-  | Map _ | Struct _ -> impl_error "TODO: catch type error statically" ()
+  | Map _ | Struct _ | Bool -> impl_error "TODO: catch type error statically" ()
 
 and interpret_minus type' a1 a2 =
   match type' with
@@ -66,7 +67,7 @@ and interpret_minus type' a1 a2 =
       let f1 = interpret type' a1 |> num_of_t Ast.(a1.pos) in
       let f2 = interpret type' a2 |> num_of_t Ast.(a2.pos) in
       Num (f1 -. f2)
-  | String | List _ | Map _ | Struct _ ->
+  | String | List _ | Map _ | Struct _ | Bool ->
       impl_error "TODO: catch type error statically" ()
 
 and interpret_product type' a1 a2 =
@@ -75,7 +76,7 @@ and interpret_product type' a1 a2 =
       let f1 = interpret type' a1 |> num_of_t Ast.(a1.pos) in
       let f2 = interpret type' a2 |> num_of_t Ast.(a2.pos) in
       Num (f1 *. f2)
-  | String | List _ | Map _ | Struct _ ->
+  | String | List _ | Map _ | Struct _ | Bool ->
       impl_error "TODO: catch type error statically" ()
 
 and interpret_divide type' a1 a2 =
@@ -84,7 +85,7 @@ and interpret_divide type' a1 a2 =
       let f1 = interpret type' a1 |> num_of_t Ast.(a1.pos) in
       let f2 = interpret type' a2 |> num_of_t Ast.(a2.pos) in
       if f2 = 0.0 then user_error "divide by zero" a2.pos else Num (f1 /. f2)
-  | String | List _ | Map _ | Struct _ ->
+  | String | List _ | Map _ | Struct _ | Bool ->
       impl_error "TODO: catch type error statically" ()
 
 and interpret type' Ast.{ expr; pos } : t =
@@ -100,3 +101,4 @@ and interpret type' Ast.{ expr; pos } : t =
       let values = List.map (interpret type') expressions in
       ListT values
   | String str -> StringT str
+  | Bool b -> BoolT b

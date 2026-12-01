@@ -10,6 +10,8 @@ rule read =
   parse
   | white { read lexbuf }
   | num { NUM (float_of_string (Lexing.lexeme lexbuf), lexbuf.lex_start_p) }
+  | "true" { TRUE lexbuf.lex_start_p }
+  | "false" { FALSE lexbuf.lex_start_p }
   | '+' { PLUS lexbuf.lex_start_p}
   | '-' { MINUS lexbuf.lex_start_p}
   | '*' { PRODUCT lexbuf.lex_start_p}

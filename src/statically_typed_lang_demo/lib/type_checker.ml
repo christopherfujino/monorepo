@@ -1,6 +1,7 @@
 type node_t =
   | Num
   | String
+  | Bool
   | List of node_t
   | Map of (node_t * node_t)
   | Struct of (string * node_t) list
@@ -8,6 +9,7 @@ type node_t =
 let rec node_t_to_s = function
   | Num -> "Number"
   | String -> "String"
+  | Bool -> "Bool"
   | List t' -> Printf.sprintf "List<%s>" @@ node_t_to_s t'
   | Map (k, v) -> Printf.sprintf "Map<%s, %s>" (node_t_to_s k) (node_t_to_s v)
   | Struct _ -> failwith "TODO"
@@ -15,6 +17,7 @@ let rec node_t_to_s = function
 type node = node_t * Ast.expr
 
 let rec is_equal n1 = function
+  | Bool -> ( match n1 with Bool -> true | _ -> false)
   | Num -> ( match n1 with Num -> true | _ -> false)
   | String -> ( match n1 with String -> true | _ -> false)
   | List t1 -> ( match n1 with List t2 -> is_equal t1 t2 | _ -> false)
@@ -32,6 +35,7 @@ let check_bounded ast' : node = failwith "UNREACHABLE"
 let rec check_unbounded (ast' : Ast.expr) : node =
   match ast'.expr with
   | Num _ -> (Num, ast')
+  | Bool _ -> (Bool, ast')
   | Binary (e1, op, e2) -> (
       let type1, _ = check_unbounded e1 in
       let type2, _ = check_unbounded e2 in
@@ -49,7 +53,8 @@ let rec check_unbounded (ast' : Ast.expr) : node =
           | Plus -> (type1, ast')
           | Minus | Product | Divide -> failwith "unsupported operation")
       | Map _ -> failwith "TODO"
-      | Struct _ -> failwith "TODO")
+      | Struct _ -> failwith "TODO"
+      | Bool -> failwith "unsupported operation")
   | String _ -> (String, ast')
   | List expressions -> (
       let type' =
