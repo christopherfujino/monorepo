@@ -1,33 +1,16 @@
 #include <stddef.h> // size_t
+#include <stdio.h>  // printf()
 #include <stdlib.h> // abort()
 
-#include "tilesheet.h"
 #include "raylib.h"
+#include "tilesheet.h"
 
 // NTSC NES
 constexpr Vector2 resolution = {.x = 256, .y = 224};
 constexpr float scalingFactor = 3;
 constexpr Vector2 windowDims = {.x = resolution.x * scalingFactor,
                                 .y = resolution.y * scalingFactor};
-constexpr Color tint = {0xFF, 0xFF, 0xFF, 0xFF};
-constexpr Vector2 tile = {.x = 8, .y = 8};
 constexpr size_t fps = 60;
-
-void drawTile(Map map, size_t index) {
-  constexpr Vector2 pos = {0, 0};
-  size_t y = 0;
-  size_t x = tile.x * index;
-  while (x >= map.tilemapWidth) {
-    x -= 128;
-    y += tile.y;
-    if (y >= map.tilemapHeight) {
-      abort();
-    }
-  }
-  const Rectangle rect = {
-      .x = x, .y = y, .width = tile.x, .height = tile.y};
-  DrawTextureRec(map.texture, rect, pos, tint);
-}
 
 int main() {
   InitWindow(windowDims.x, windowDims.y, "NES-like");
@@ -39,25 +22,46 @@ int main() {
   };
   Map map = mapNew();
   SetTargetFPS(fps);
-  float dt = 0;
-  size_t index = 0;
+  //float dt = 0;
+  long index = 0;
+  char indexString[5] = "";
   while (!WindowShouldClose()) {
-    dt += GetFrameTime();
-    constexpr float tileInterval = 0.125;
-    if (dt > tileInterval) {
-      dt -= tileInterval;
-      index += 1;
+    // dt += GetFrameTime();
+    // constexpr float tileInterval = 0.125;
+    // if (dt > tileInterval) {
+    //   dt -= tileInterval;
+    //   index += 1;
+    // }
+    int key = 0;
+    while ((key = GetKeyPressed())) {
+      switch (key) {
+      case KEY_LEFT:
+        index -= 1;
+        if (index < 0) {
+          index = 0;
+        }
+        break;
+      case KEY_RIGHT:
+        index += 1;
+        break;
+      default:
+        printf("unidentified key = %d\n", key);
+        break;
+      }
     }
     BeginDrawing();
     {
       ClearBackground((Color){0, 0, 0, 0xFF});
       BeginMode2D(camera);
       {
-        drawTile(map, index);
+        snprintf(indexString, sizeof(indexString), "%ld", index);
+        DrawText(indexString, 0, 0, map.tileSize.y, WHITE);
+        mapDrawTile(map, index, (Vector2){.x = 16, .y = 0});
+        mapDrawString(map, "Hello, world!", (Vector2){.x = 0, .y = 32});
       }
       EndMode2D();
 
-      //DrawFPS(10, 10);
+      // DrawFPS(10, 10);
     }
     EndDrawing();
   }
