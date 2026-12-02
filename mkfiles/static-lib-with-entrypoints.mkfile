@@ -1,29 +1,11 @@
-# TODO: factor out common bits between this and single-dir.mkfile
+_REPO_ROOT_DEFAULT = `{realpath "$PWD/../.."}
+REPO_ROOT = `{echo "${REPO_ROOT:-${_REPO_ROOT_DEFAULT}}"}
+<$REPO_ROOT/mkfiles/common.mkfile
+CFLAGS = $CFLAGS -I$PWD/include
 MKSHELL = bash
-
-CC = bear --append -- clang
-C_VERSION = `{echo "${C_VERSION:-c23}"}
-AR = llvm-ar
-DEBUG_FLAGS = -g -O0 $DEBUG_FLAGS
-# GCC has -Wvla-larger-than=0 which will catch stack allocated VLAs
-# (aVLA), but allow function parameters, as they decay to pointers
-CFLAGS = $DEBUG_FLAGS \
-				-std=$C_VERSION \
-				-Wall -Werror -Wextra -Wpedantic \
-				-Wimplicit-fallthrough \
-				-I$PWD/include \
-				$CFLAGS
-# TODO: enable ASAN
-LDFLAGS = $LDFLAGS
-DEPFILES = `{/bin/sh -c 'find . -name "*.d"'}
-
-# Make this virtual target first so downstream can add other deps
-all:V: $PROJECT.exe
 
 $PROJECT.exe: bin/main.o lib/lib$PROJECT.a
 	$CC $LDFLAGS $prereq -o $target
-
-<|cat $DEPFILES /dev/null
 
 # Q attribute means do not print recipe before executing
 # TODO: should we stamp this?

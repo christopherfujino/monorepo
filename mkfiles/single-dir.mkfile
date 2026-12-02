@@ -1,20 +1,7 @@
+_REPO_ROOT_DEFAULT = `{realpath "$PWD/../.."}
+REPO_ROOT = `{echo "${REPO_ROOT:-${_REPO_ROOT_DEFAULT}}"}
+<$REPO_ROOT/mkfiles/common.mkfile
 MKSHELL = bash
-
-CC = bear --append -- clang
-C_VERSION = `{echo "${C_VERSION:-c23}"}
-AR = llvm-ar
-DEBUG_FLAGS = `{echo "${DEBUG_FLAGS:--g -O0}"}
-CFLAGS = $DEBUG_FLAGS \
-				-std=$C_VERSION \
-				-Wall -Werror -Wextra -Wpedantic \
-				-Wimplicit-fallthrough -Wvla \
-				$CFLAGS
-LDFLAGS = $LDFLAGS
-DEPFILES = `{/bin/sh -c 'find . -name "*.d"'}
-
-all:V: $PROJECT.exe
-
-<|cat $DEPFILES /dev/null
 
 $PROJECT.exe: main.o
 	$CC $LDFLAGS $prereq -o $target

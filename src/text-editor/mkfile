@@ -1,4 +1,5 @@
 PROJECT = txt
+MKSHELL = bash
 LDFLAGS = -fsanitize=address
 
 <../../mkfiles/static-lib-with-entrypoints.mkfile
