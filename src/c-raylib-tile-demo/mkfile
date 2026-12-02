@@ -1,0 +1,9 @@
+PROJECT = tiles
+MKSHELL = bash
+
+<../../mkfiles/single-dir.mkfile
+<../../mkfiles/raylib.mkfile
+
+$PROJECT.exe: $RAYLIB_LIBRARY tilesheet.o
+
+# vim: ft=make
