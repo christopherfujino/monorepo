@@ -5,7 +5,28 @@
 
 constexpr Color tint = {0xFF, 0xFF, 0xFF, 0xFF};
 
-Map mapNew() {
+void avatarUpdate(Avatar *avatar, float dt) {
+  avatar->dt += dt;
+  switch (avatar->tag) {
+  case avatarGirl: {
+    constexpr float secondsPerFrame = 0.125;
+    constexpr unsigned char framesPerAnimation = 2;
+    constexpr float distancePerFrame = 4;
+    // Linearly interpolate motion
+    avatar->pos.x += distancePerFrame * dt / secondsPerFrame;
+    if (avatar->dt > secondsPerFrame) {
+      avatar->dt -= secondsPerFrame;
+      avatar->animationIdx += 1;
+      if (avatar->animationIdx >= framesPerAnimation) {
+        avatar->animationIdx = 0;
+      }
+    }
+    break;
+  }
+  }
+}
+
+Map mapNew(Window *) {
   return (Map){
       .texture = LoadTexture("../../3p/game-assets/Jroatch-chr-sheet.chr.png"),
       .tilemapWidth = 128,
@@ -38,5 +59,28 @@ void mapDrawString(Map map, const char *str, Vector2 pos) {
     assert(ch >= 32 && ch <= 127);
     mapDrawTile(map, ch, (Vector2){.x = x, .y = pos.y});
     x += map.tileSize.x;
+  }
+}
+
+void mapDrawAvatar(Map map, Avatar avatar) {
+  switch (avatar.tag) {
+  case avatarGirl:
+    mapDrawTile(map, 186, avatar.pos);
+    mapDrawTile(map, 187,
+                (Vector2){
+                    .x = avatar.pos.x + map.tileSize.x,
+                    .y = avatar.pos.y,
+                });
+    mapDrawTile(map, 188 + avatar.animationIdx * 2,
+                (Vector2){
+                    .x = avatar.pos.x,
+                    .y = avatar.pos.y + map.tileSize.y,
+                });
+    mapDrawTile(map, 189 + avatar.animationIdx * 2,
+                (Vector2){
+                    .x = avatar.pos.x + map.tileSize.x,
+                    .y = avatar.pos.y + map.tileSize.y,
+                });
+    break;
   }
 }
