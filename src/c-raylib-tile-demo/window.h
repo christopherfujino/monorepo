@@ -1,9 +1,6 @@
 #ifndef MONOREPO_SRC_C_RAYLIB_TILE_DEMO_WINDOW_H
 #define MONOREPO_SRC_C_RAYLIB_TILE_DEMO_WINDOW_H
 
-#include <stdio.h>  // printf()
-#include <stdlib.h> // abort()
-
 #include "raylib.h"
 
 typedef struct {
@@ -37,7 +34,6 @@ static inline Window windowNew() {
           },
   };
   InitWindow(window.windowDims.x, window.windowDims.y, "NES-like");
-  printf("%f X %f\n", window.windowDims.x, window.windowDims.y);
   SetTargetFPS(window.fps);
   return window;
 }

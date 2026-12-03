@@ -6,23 +6,27 @@
 constexpr Color tint = {0xFF, 0xFF, 0xFF, 0xFF};
 
 void avatarUpdate(Avatar *avatar, float dt) {
+  constexpr float distancePerFrame = 4;
+  constexpr float secondsPerFrame = 0.125;
+  unsigned char framesPerAnimation = 0;
   avatar->dt += dt;
   switch (avatar->tag) {
-  case avatarGirl: {
-    constexpr float secondsPerFrame = 0.125;
-    constexpr unsigned char framesPerAnimation = 2;
-    constexpr float distancePerFrame = 4;
-    // Linearly interpolate motion
-    avatar->pos.x += distancePerFrame * dt / secondsPerFrame;
-    if (avatar->dt > secondsPerFrame) {
-      avatar->dt -= secondsPerFrame;
-      avatar->animationIdx += 1;
-      if (avatar->animationIdx >= framesPerAnimation) {
-        avatar->animationIdx = 0;
-      }
-    }
+  case avatarGirl:
+    // TODO: lift these to static
+    framesPerAnimation = 2;
+    break;
+  case avatarBoy:
+    framesPerAnimation = 2;
     break;
   }
+  // Linearly interpolate motion
+  avatar->pos.x += distancePerFrame * dt / secondsPerFrame;
+  if (avatar->dt > secondsPerFrame) {
+    avatar->dt -= secondsPerFrame;
+    avatar->animationIdx += 1;
+    if (avatar->animationIdx >= framesPerAnimation) {
+      avatar->animationIdx = 0;
+    }
   }
 }
 
@@ -35,9 +39,9 @@ Map mapNew(Window *) {
   };
 }
 
+// TODO: Make inline, use division & modulo, all ints
 void mapDrawTile(Map map, size_t index, Vector2 pos) {
   size_t y = 0;
-  // TODO: Use division & modulo
   size_t x = map.tileSize.x * index;
   while (x >= map.tilemapWidth) {
     x -= 128;
@@ -77,6 +81,25 @@ void mapDrawAvatar(Map map, Avatar avatar) {
                     .y = avatar.pos.y + map.tileSize.y,
                 });
     mapDrawTile(map, 189 + avatar.animationIdx * 2,
+                (Vector2){
+                    .x = avatar.pos.x + map.tileSize.x,
+                    .y = avatar.pos.y + map.tileSize.y,
+                });
+    break;
+  case avatarBoy:
+    mapDrawTile(map, 216 + avatar.animationIdx * 4,
+        avatar.pos);
+    mapDrawTile(map, 217 + avatar.animationIdx * 4,
+                (Vector2){
+                    .x = avatar.pos.x + map.tileSize.x,
+                    .y = avatar.pos.y,
+                });
+    mapDrawTile(map, 218 + avatar.animationIdx * 4,
+                (Vector2){
+                    .x = avatar.pos.x,
+                    .y = avatar.pos.y + map.tileSize.y,
+                });
+    mapDrawTile(map, 219 + avatar.animationIdx * 4,
                 (Vector2){
                     .x = avatar.pos.x + map.tileSize.x,
                     .y = avatar.pos.y + map.tileSize.y,
