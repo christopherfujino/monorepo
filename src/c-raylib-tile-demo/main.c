@@ -1,5 +1,5 @@
 #include <stddef.h> // size_t
-#include <stdio.h>  // printf()
+#include <stdio.h>  // snprintf()
 
 #include "raylib.h"
 #include "tilesheet.h"
@@ -11,7 +11,7 @@ constexpr float decelerationScale = velocityScale / 1.25;
 static float index = 0;
 static float indexVelocity = 0;
 Avatar girl = (Avatar){
-    .tag = avatarGirl,
+    .tag = avatarBoy,
     .animationIdx = 0,
     .pos = {.x = 10, .y = 75},
 };
@@ -47,7 +47,6 @@ void update(double dt) {
   } else if (index > 0xFF) {
     index = 0xFF;
   }
-  printf("Acc = %f; Index = %f\n", indexVelocity, index);
   avatarUpdate(&girl, dt);
 }
 

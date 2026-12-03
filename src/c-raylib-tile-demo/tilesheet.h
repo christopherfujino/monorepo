@@ -16,6 +16,7 @@ typedef enum {
 typedef struct {
   enum : unsigned char {
     avatarGirl,
+    avatarBoy,
   } tag;
   unsigned char animationIdx;
   Vector2 pos;
