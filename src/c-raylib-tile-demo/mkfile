@@ -4,6 +4,6 @@ MKSHELL = bash
 <../../mkfiles/single-dir.mkfile
 <../../mkfiles/raylib.mkfile
 
-$PROJECT.exe: $RAYLIB_LIBRARY tilesheet.o
+$PROJECT.exe: $RAYLIB_LIBRARY tilesheet.o window.o
 
 # vim: ft=make
