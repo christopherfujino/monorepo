@@ -1,0 +1,21 @@
+#!/usr/bin/env sloth
+
+let input = $argv[0] catch (_) do {
+  $stderr.write("USAGE: docugen.sloth INPUT_PATH\n")
+  exit(1)
+}
+
+# Intentionally use $CWD
+let pandocVersion = (
+  'pandoc -v' | ['sed', '-E', '-n', 's/^pandoc (.*)$/\1/p']&!).
+  stdout.trim()
+
+assert(
+  pandocVersion == "3.11",
+  "Expected pandoc version 3.11, got ${pandocVersion}",
+)
+
+let output = (['echo', input] | "sed -E -n 's/^(.*)\.md$/\1.pdf/p'"&!).
+  stdout.trim()
+
+"pandoc --from=markdown --to=pdf ${input} -o ${output}"!
