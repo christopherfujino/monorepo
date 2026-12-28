@@ -1,6 +1,6 @@
 MKSHELL = bash
 
-CC = bear --append -- clang
+CC = `{echo "${CC:-bear --append -- clang}" }
 C_VERSION = `{echo "${C_VERSION:-c23}"}
 AR = llvm-ar
 DEBUG_FLAGS = `{echo "${DEBUG_FLAGS:--g -O0}"}
