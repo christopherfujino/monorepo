@@ -19,13 +19,13 @@ all:V: $PROJECT.exe
 
 $PROJECT.exe: bin/main.o lib/lib$PROJECT.a $RAYLIB_LIBRARY
 	$CC $LDFLAGS \
-		-o $target \
-		$prereq
+		$prereq \
+		-o $target
 
 assetgen.exe: bin/assetgen.o $RAYLIB_LIBRARY
 	$CC $LDFLAGS \
-		-o $target \
-		$prereq
+		$prereq \
+		-o $target
 
 gen/map_gen.h: assetgen.exe
 	./assetgen.exe

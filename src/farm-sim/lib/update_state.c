@@ -36,7 +36,7 @@ static inline void _handleInput(GameState *state, float dt) {
 }
 
 static inline void _updateAnimations(GameState *state, float dt) {
-  switch (state->avatar.animationType) {
+  switch (state->avatar.status) {
   case avatarAnimationIdle:
     auto animation = &state->avatar.idleAnimation;
     animation->dt += dt;

@@ -103,7 +103,7 @@ GameState *gameStateInit() {
                 .frameIndex = 0,
                 .frameLength = (float)textureCount * 2 / FPS,
             },
-        .animationType = avatarAnimationIdle,
+        .status = avatarAnimationIdle,
         .destRect =
             (Rectangle){
                 .x = 5,

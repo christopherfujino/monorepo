@@ -17,9 +17,10 @@ typedef struct Animation {
 } Animation;
 
 typedef struct Avatar {
+  /// Used for selecting the animation
   enum : uint8_t {
     avatarAnimationIdle,
-  } animationType;
+  } status;
   Animation idleAnimation;
 
   Rectangle destRect;
