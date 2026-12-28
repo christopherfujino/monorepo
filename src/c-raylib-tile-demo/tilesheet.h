@@ -18,6 +18,10 @@ typedef struct {
     avatarGirl,
     avatarBoy,
   } tag;
+  enum : unsigned char {
+    directionLeft,
+    directionRight,
+  } direction;
   unsigned char animationIdx;
   Vector2 pos;
   /// Keep track of time since animation frame changed.

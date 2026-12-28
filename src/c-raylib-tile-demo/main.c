@@ -14,6 +14,7 @@ Avatar girl = (Avatar){
     .tag = avatarBoy,
     .animationIdx = 0,
     .pos = {.x = 10, .y = 75},
+    .direction = directionRight,
 };
 
 void update(double dt) {
