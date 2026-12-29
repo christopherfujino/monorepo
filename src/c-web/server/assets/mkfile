@@ -1,3 +1,4 @@
-build:V:
+webpack.stamp: index.js package.json package-lock.json
   npm install
   npm run build
+  touch $target
