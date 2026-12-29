@@ -13,6 +13,7 @@
 static void *_syncLoad(void *voidIsDone) {
   atomic_int *isDone = voidIsDone;
 
+  // TODO: this logic looks...wrong?
   Image *image = calloc(1, sizeof(Image));
   image->data = MapData;
   if (image->data == nullptr) {
@@ -29,6 +30,7 @@ static void *_syncLoad(void *voidIsDone) {
 }
 
 GameState *gameStateInit() {
+  SetConfigFlags(FLAG_VSYNC_HINT);
   InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Flooboo");
 
   atomic_int loadDone;
@@ -78,7 +80,7 @@ GameState *gameStateInit() {
     constexpr size_t textureCount = 4;
     constexpr float avatarWidth = 25;
     constexpr float avatarHeight = 25;
-    Texture2D texture;
+    Texture2D idleTexture;
     {
 
       auto image =
@@ -89,8 +91,8 @@ GameState *gameStateInit() {
                          color2);
       ImageDrawRectangle(&image, avatarWidth * 3, 0, avatarWidth, avatarHeight,
                          color3);
-      texture = LoadTextureFromImage(image);
-      if (!IsTextureValid(texture)) {
+      idleTexture = LoadTextureFromImage(image);
+      if (!IsTextureValid(idleTexture)) {
         abort();
       }
       UnloadImage(image);
@@ -98,12 +100,12 @@ GameState *gameStateInit() {
     state->avatar = (Avatar){
         .idleAnimation =
             (Animation){
-                .texture = texture,
+                .texture = idleTexture,
                 .frameCount = textureCount,
                 .frameIndex = 0,
                 .frameLength = (float)textureCount * 2 / FPS,
             },
-        .status = avatarAnimationIdle,
+        .status = statusIdle,
         .destRect =
             (Rectangle){
                 .x = 5,
